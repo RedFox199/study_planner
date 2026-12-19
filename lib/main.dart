@@ -29,9 +29,9 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   // LOGIC: My goals live in this list.
   final List<Map<String, dynamic>> _goals = [
-    {'subject': 'Mathematics', 'hours': 4, 'done': false},
-    {'subject': 'Physics', 'hours': 3, 'done': false},
-    {'subject': 'Database Systems', 'hours': 5, 'done': false},
+    {'subject': 'Quantum Mechanics', 'hours': 4, 'done': false},
+    {'subject': 'THE KAIOX THEORY', 'hours': 3, 'done': false},
+    {'subject': 'EXCUTOR PARRY GUIDE', 'hours': 5, 'done': false},
   ];
 
   int get totalHours {
