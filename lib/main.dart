@@ -28,11 +28,23 @@ class MyHomePage extends StatefulWidget {
 // LOGIC: This class holds my goals and my functions.
 class _MyHomePageState extends State<MyHomePage> {
   // LOGIC: My goals live in this list.
-  List<Map<String, dynamic>> _goals = [
-    {'subject': 'Mathematics', 'hours': 4, 'done': false},
-    {'subject': 'Physics', 'hours': 3, 'done': false},
-    {'subject': 'Database Systems', 'hours': 5, 'done': false},
+  final List<Map<String, dynamic>> _goals = [
+    {'subject': 'Quantum Theory', 'hours': 1, 'done': false},
+    {'subject': 'Metaphysical concepts :0', 'hours': 3, 'done': false},
+    {'subject': 'Sigma psychology', 'hours': 5, 'done': false},
   ];
+
+  int get totalHours {
+    return _goals.fold(0, (sum, goal) => sum + (goal['hours'] as int));
+  }
+
+  int get completedGoals {
+    return _goals.where((goal) => goal['done'] == true).length;
+  }
+
+  int get remainingGoals {
+    return _goals.where((goal) => goal['done'] == false).length;
+  }
 
   // LOGIC: This function adds a sample goal.
   void _addGoal() {
@@ -71,6 +83,32 @@ class _MyHomePageState extends State<MyHomePage> {
       // STATIC: Everything under the top bar.
       body: Column(
         children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: SummaryCard(
+                    label: 'Total hours',
+                    value: '$totalHours',
+                  ),
+                ),
+                Expanded(
+                  child: SummaryCard(
+                    label: 'Completed goals',
+                    value: '$completedGoals',
+                  ),
+                ),
+                Expanded(
+                  child: SummaryCard(
+                    label: 'Remaining goals',
+                    value: '$remainingGoals',
+                  ),
+                ),
+              ],
+            ),
+          ),
+
           // STATIC: The heading above my goals.
           const Padding(
             padding: EdgeInsets.all(16.0),
@@ -82,44 +120,52 @@ class _MyHomePageState extends State<MyHomePage> {
 
           // CONNECTION: The list on screen is built from my goals list.
           Expanded(
-            child: ListView.builder(
-              itemCount: _goals.length,
-              itemBuilder: (BuildContext context, int index) {
-                String subject = _goals[index]['subject'];
-                int hours = _goals[index]['hours'];
-                bool done = _goals[index]['done'];
+            child: _goals.isEmpty
+                ? const Center(
+                    child: Text(
+                      'No study goals yet.\nTap the + button to add one!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: _goals.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      String subject = _goals[index]['subject'];
+                      int hours = _goals[index]['hours'];
+                      bool done = _goals[index]['done'];
 
-                // STATIC: One card for each goal.
-                return Card(
-                  child: ListTile(
-                    leading: Checkbox(
-                      value: done,
-                      onChanged: (value) {
-                        _toggleGoal(index);
-                      },
-                    ),
-                    title: Text(
-                      subject,
-                      style: TextStyle(
-                        decoration: done
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                      ),
-                    ),
-                    subtitle: Text('$hours hours'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () {
-                        _deleteGoal(index);
-                      },
-                    ),
-                    onTap: () {
-                      _toggleGoal(index);
+                      // STATIC: One card for each goal.
+                      return Card(
+                        child: ListTile(
+                          leading: Checkbox(
+                            value: done,
+                            onChanged: (value) {
+                              _toggleGoal(index);
+                            },
+                          ),
+                          title: Text(
+                            subject,
+                            style: TextStyle(
+                              decoration: done
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                            ),
+                          ),
+                          subtitle: Text('$hours hours'),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete),
+                            onPressed: () {
+                              _deleteGoal(index);
+                            },
+                          ),
+                          onTap: () {
+                            _toggleGoal(index);
+                          },
+                        ),
+                      );
                     },
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),
@@ -130,6 +176,43 @@ class _MyHomePageState extends State<MyHomePage> {
           _addGoal();
         },
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class SummaryCard extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const SummaryCard({
+    super.key,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
