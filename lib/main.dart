@@ -314,3 +314,5 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
     );
   }
 }
+
+//i just finished phase 4 yooooo
