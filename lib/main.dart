@@ -29,9 +29,9 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   // LOGIC: My goals live in this list.
   final List<Map<String, dynamic>> _goals = [
-    {'subject': 'Quantum Theory', 'hours': 1, 'done': false},
-    {'subject': 'Metaphysical concepts :0', 'hours': 3, 'done': false},
-    {'subject': 'Sigma psychology', 'hours': 5, 'done': false},
+    {'subject': 'Mathematics', 'hours': 4, 'done': false},
+    {'subject': 'Physics', 'hours': 3, 'done': false},
+    {'subject': 'Database Systems', 'hours': 5, 'done': false},
   ];
 
   int get totalHours {
@@ -46,15 +46,19 @@ class _MyHomePageState extends State<MyHomePage> {
     return _goals.where((goal) => goal['done'] == false).length;
   }
 
-  // LOGIC: This function adds a sample goal.
-  void _addGoal() {
-    setState(() {
-      _goals.add({
-        'subject': 'Sample Goal',
-        'hours': 1,
-        'done': false,
+  void _openAddGoalScreen() async {
+    final newGoal = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddGoalScreen(),
+      ),
+    );
+
+    if (newGoal != null) {
+      setState(() {
+        _goals.add(Map<String, dynamic>.from(newGoal as Map));
       });
-    });
+    }
   }
 
   // LOGIC: This function makes a done goal not done, and the other way around.
@@ -173,7 +177,7 @@ class _MyHomePageState extends State<MyHomePage> {
       // CONNECTION: The plus button calls my add function.
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          _addGoal();
+          _openAddGoalScreen();
         },
         child: const Icon(Icons.add),
       ),
@@ -210,6 +214,99 @@ class SummaryCard extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AddGoalScreen extends StatefulWidget {
+  const AddGoalScreen({super.key});
+
+  @override
+  State<AddGoalScreen> createState() => _AddGoalScreenState();
+}
+
+class _AddGoalScreenState extends State<AddGoalScreen> {
+  final TextEditingController _subjectController = TextEditingController();
+  final TextEditingController _hoursController = TextEditingController();
+  String _errorMessage = '';
+
+  void _saveGoal() {
+    String subject = _subjectController.text.trim();
+    String hoursText = _hoursController.text.trim();
+    int? hours = int.tryParse(hoursText);
+
+    if (subject.isEmpty) {
+      setState(() {
+        _errorMessage = 'Please enter a subject name.';
+      });
+      return;
+    }
+
+    if (hours == null || hours <= 0) {
+      setState(() {
+        _errorMessage = 'Please enter a number of hours greater than 0.';
+      });
+      return;
+    }
+
+    Navigator.pop(context, {
+      'subject': subject,
+      'hours': hours,
+      'done': false,
+    });
+  }
+
+  @override
+  void dispose() {
+    _subjectController.dispose();
+    _hoursController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Add Study Goal'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: <Widget>[
+            TextField(
+              controller: _subjectController,
+              decoration: const InputDecoration(
+                labelText: 'Subject',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _hoursController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Hours',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_errorMessage.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16.0),
+                child: Text(
+                  _errorMessage,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              ),
+            ElevatedButton(
+              onPressed: () {
+                _saveGoal();
+              },
+              child: const Text('Save'),
             ),
           ],
         ),
