@@ -21,3 +21,18 @@ before toggling:
 
 after toggling:
 ![alt text](image-3.png)
+
+
+phase five:
+
+before adding a goal
+![alt text](image-4.png)
+
+after adding a goal
+![alt text](image-5.png)
+
+closed the app
+![alt text](image-6.png)
+
+opened after closing
+![alt text](image-7.png)

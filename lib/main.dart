@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'database_helper.dart';
 
-void main() {
+// LOGIC: Open the database before the app starts.
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initDatabase();
   runApp(const MyApp());
 }
 
@@ -27,12 +31,22 @@ class MyHomePage extends StatefulWidget {
 
 // LOGIC: This class holds my goals and my functions.
 class _MyHomePageState extends State<MyHomePage> {
-  // LOGIC: My goals live in this list.
-  final List<Map<String, dynamic>> _goals = [
-    {'subject': 'Quantum Mechanics', 'hours': 4, 'done': false},
-    {'subject': 'THE KAIOX THEORY', 'hours': 3, 'done': false},
-    {'subject': 'EXCUTOR PARRY GUIDE', 'hours': 5, 'done': false},
-  ];
+  // LOGIC: My goals live in this list and are loaded from the database.
+  List<Map<String, dynamic>> _goals = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGoals();
+  }
+
+  // LOGIC: This function loads saved goals from the database.
+  Future<void> _loadGoals() async {
+    List<Map<String, dynamic>> savedGoals = await getGoals();
+    setState(() {
+      _goals = savedGoals;
+    });
+  }
 
   int get totalHours {
     return _goals.fold(0, (sum, goal) => sum + (goal['hours'] as int));
@@ -46,6 +60,7 @@ class _MyHomePageState extends State<MyHomePage> {
     return _goals.where((goal) => goal['done'] == false).length;
   }
 
+  // LOGIC: This opens the add screen and saves the new goal.
   void _openAddGoalScreen() async {
     final newGoal = await Navigator.push(
       context,
@@ -55,22 +70,34 @@ class _MyHomePageState extends State<MyHomePage> {
     );
 
     if (newGoal != null) {
+      // LOGIC: Save it in the database and keep the id SQLite gives back.
+      int newId = await insertGoal(Map<String, dynamic>.from(newGoal as Map));
       setState(() {
-        _goals.add(Map<String, dynamic>.from(newGoal as Map));
+        _goals.add({
+          'id': newId,
+          'subject': newGoal['subject'],
+          'hours': newGoal['hours'],
+          'done': newGoal['done'],
+        });
       });
     }
   }
 
   // LOGIC: This function makes a done goal not done, and the other way around.
-  void _toggleGoal(int index) {
+  Future<void> _toggleGoal(int index) async {
+    int id = _goals[index]['id'];
+    bool done = _goals[index]['done'];
+    bool newDone = !done;
+    await updateGoal(id, newDone);
     setState(() {
-      bool done = _goals[index]['done'];
-      _goals[index]['done'] = !done;
+      _goals[index]['done'] = newDone;
     });
   }
 
-  // LOGIC: This function removes one goal.
-  void _deleteGoal(int index) {
+  // LOGIC: This function removes one goal from the database and the screen.
+  Future<void> _deleteGoal(int index) async {
+    int id = _goals[index]['id'];
+    await deleteGoal(id);
     setState(() {
       _goals.removeAt(index);
     });
