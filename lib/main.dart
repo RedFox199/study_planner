@@ -25,14 +25,30 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-// LOGIC: This class holds my goals and my functions.
-class _MyHomePageState extends State<MyHomePage> {
-  // LOGIC: My goals live in this list.
+ // LOGIC: My goals live in this list.
   List<Map<String, dynamic>> _goals = [
     {'subject': 'Mathematics', 'hours': 4, 'done': false},
     {'subject': 'Physics', 'hours': 3, 'done': false},
     {'subject': 'Database Systems', 'hours': 5, 'done': false},
   ];
+
+  // LOGIC: Calculate total study hours.
+  int get _totalHours {
+    return _goals.fold(
+      0,
+      (sum, goal) => sum + (goal['hours'] as int),
+    );
+  }
+
+  // LOGIC: Count completed goals.
+  int get _completedGoals {
+    return _goals.where((goal) => goal['done'] == true).length;
+  }
+
+  // LOGIC: Count remaining goals.
+  int get _remainingGoals {
+    return _goals.where((goal) => goal['done'] == false).length;
+  }
 
   // LOGIC: This function adds a sample goal.
   void _addGoal() {
