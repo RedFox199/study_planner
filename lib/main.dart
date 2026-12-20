@@ -105,7 +105,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       // STATIC: The bar at the top with the title.
-      appBar: AppBar(title: const Text('My Studdy Planner')),
+      appBar: AppBar(title: const Text('My Study Planner')),
 
       // STATIC: Everything under the top bar.
       body: Column(
@@ -122,7 +122,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
                 Expanded(
                   child: SummaryCard(
-                    title: 'Completd goals',
+                    title: 'Completed goals',
                     valueText: '$doneGoals',
                   ),
                 ),
