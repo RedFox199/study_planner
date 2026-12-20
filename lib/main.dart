@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'database_helper.dart';
 
 // LOGIC: Open the databse before the app starts.
@@ -14,10 +15,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'My Studdy Planner',
-      home: const MyHomePage(),
-    );
+    return MaterialApp(title: 'My Study Planner', home: const MyHomePage());
   }
 }
 
@@ -64,15 +62,14 @@ class _MyHomePageState extends State<MyHomePage> {
   void _openAddPage() async {
     final newGoalMap = await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AddGoalScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const AddGoalScreen()),
     );
 
     if (newGoalMap != null) {
       // LOGIC: Save it in the databse and keep the id SQLite gives back.
-      int newGoalId =
-          await insertGoal(Map<String, dynamic>.from(newGoalMap as Map));
+      int newGoalId = await insertGoal(
+        Map<String, dynamic>.from(newGoalMap as Map),
+      );
       setState(() {
         _myGoals.add({
           'id': newGoalId,
@@ -108,9 +105,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       // STATIC: The bar at the top with the title.
-      appBar: AppBar(
-        title: const Text('My Studdy Planner'),
-      ),
+      appBar: AppBar(title: const Text('My Studdy Planner')),
 
       // STATIC: Everything under the top bar.
       body: Column(
@@ -145,7 +140,7 @@ class _MyHomePageState extends State<MyHomePage> {
           const Padding(
             padding: EdgeInsets.all(16.0),
             child: Text(
-              'My Study Goalz',
+              'Cool Void.Dev Goals :)',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
           ),
@@ -155,7 +150,7 @@ class _MyHomePageState extends State<MyHomePage> {
             child: _myGoals.isEmpty
                 ? const Center(
                     child: Text(
-                      'No studdy goals yet.\nTap the + buton to add one!',
+                      'No study goals yet.\nTap the + button to add one!',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 16),
                     ),
@@ -217,11 +212,7 @@ class SummaryCard extends StatelessWidget {
   final String title;
   final String valueText;
 
-  const SummaryCard({
-    super.key,
-    required this.title,
-    required this.valueText,
-  });
+  const SummaryCard({super.key, required this.title, required this.valueText});
 
   @override
   Widget build(BuildContext context) {
@@ -233,16 +224,10 @@ class SummaryCard extends StatelessWidget {
           children: <Widget>[
             Text(
               valueText,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-            ),
+            Text(title, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -298,9 +283,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add Studdy Goal'),
-      ),
+      appBar: AppBar(title: const Text('Add Study Goal')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -308,7 +291,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
             TextField(
               controller: _subjectCtrl,
               decoration: const InputDecoration(
-                labelText: 'Subjct',
+                labelText: 'Subject',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -317,7 +300,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
               controller: _hoursCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Hourz',
+                labelText: 'Hour',
                 border: OutlineInputBorder(),
               ),
             ),
